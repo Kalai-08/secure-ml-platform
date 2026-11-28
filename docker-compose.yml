@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:17
+    container_name: secure-ml-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: secureml
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: secureml
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
