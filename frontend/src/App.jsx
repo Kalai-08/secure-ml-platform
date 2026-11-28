@@ -1,12 +1,15 @@
 import { useEffect, useState} from "react";
 import { api } from "./api"
 import Login from "./Login"
+import Register from "./Register";
 import Predict from "./Predict"
 import Admin from "./Admin";
 
 export default function App(){
     const [token, setToken] = useState(() => sessionStorage.getItem("token"))
     const [user, setUser] = useState(null)
+    const [mode, setMode] = useState("login")
+    const [notice, setNotice] = useState("")
 
     useEffect(()=>{
         if(!token) return;
@@ -21,15 +24,40 @@ export default function App(){
     function handleLogin(newToken){
         sessionStorage.setItem("token", newToken)
         setToken(newToken)
+        setNotice("")
     }
 
     function logout(){
         sessionStorage.removeItem("token")
         setToken(null)
         setUser(null)
+        setMode("login")
     }
 
-    if(!token) return <Login onLogin={handleLogin} />
+    if(!token){
+      if(mode === "register"){
+        return(
+          <Register
+            onDone={() => {
+              setNotice("Account created. Please sign in.")
+              setMode("login")
+            }}
+            onSwitch={() => setMode("login")}
+          />
+        )
+      }
+        return(
+          <Login
+            onLogin={handleLogin}
+            onSwitch ={() => {
+              setNotice("")
+              setMode("register")
+            }}
+            notice={notice}
+          />
+        )
+    }
+    
     if(!user) return <p>Loading...</p>
 
     const canPredict = user.role === "analyst" || user.role == "admin"
