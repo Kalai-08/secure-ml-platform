@@ -27,6 +27,11 @@
 | 10 | Cross-origin abuse | Unknown website calls the API from a browser | CORS allows only `CORS_ORIGINS` from settings |
 | 11 | Invalid or malicious input | Bad email, short password | Pydantic validation (EmailStr, password 8 to 128 chars) |
 | 12 | Malformed or extreme ML input | Negative or huge feature values | Pydantic range checks on `/predict`, role check (analyst/admin only), every prediction audit-logged |
+| 13 | Database reachable from the network | Another device on the same WiFi connects to Postgres | Docker Compose binds Postgres to `127.0.0.1` only; password required |
+| 14 | Secrets leaked through Git | `.env` or the dev database committed | `.env`, `*.db` and the model file are git-ignored; secrets generated with `secrets`; an exposed secret is rotated |
+| 15 | Malicious model file | A tampered `model.joblib` runs code when loaded | Model is not committed or uploadable, it is generated locally by `train.py` |
+| 16 | Excessive data in responses and logs | Password hash or tumor values leaked | `UserOut` never includes the hash; audit log stores only the prediction label, not the input values |
+| 17 | Insecure startup defaults | Database started without a password | Compose refuses to start unless `POSTGRES_PASSWORD` is set |
 
 ## 4. Not yet covered (known gaps / future work)
 - Login rate limiting or account lockout
@@ -35,6 +40,12 @@
 - Secrets in a proper secret manager (not a local `.env`)
 - Input validation on the ML predict endpoint
 - Dependency vulnerability scanning
+- JWT is kept in `sessionStorage` (readable by injected scripts); an httpOnly cookie with CSRF protection would be safer
+- `/auth/register` returns 409 for an existing email, which reveals registered emails; a generic response with email verification would avoid this
+- No refresh tokens or token revocation
+- No database migrations (Alembic); tables come from `create_all`
+- No security headers (CSP, HSTS) and no HTTPS in local development
+- An earlier `dev.db` (test data only) was tracked in Git and is still in the history
 
 ## 5. Assumptions
 - The app is deployed behind HTTPS.
