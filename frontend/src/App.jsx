@@ -1,7 +1,8 @@
 import { useEffect, useState} from "react";
 import { api } from "./api"
 import Login from "./Login"
-import Predict from "./Predict";
+import Predict from "./Predict"
+import Admin from "./Admin";
 
 export default function App(){
     const [token, setToken] = useState(() => sessionStorage.getItem("token"))
@@ -32,6 +33,7 @@ export default function App(){
     if(!user) return <p>Loading...</p>
 
     const canPredict = user.role === "analyst" || user.role == "admin"
+    const isAdmin = user.role === "admin"
 
     return (
     <div style={{ maxWidth: 600, margin: "80px auto" }}>
@@ -43,6 +45,12 @@ export default function App(){
         <Predict token={token} />
       ) : (
         <p>Your role ({user.role}) cannot run predictions. Ask an admin to upgrade it.</p>
+      )}
+      {isAdmin && (
+        <>
+          <hr />
+          <Admin token={token} />
+        </>
       )}
     </div>
   );
