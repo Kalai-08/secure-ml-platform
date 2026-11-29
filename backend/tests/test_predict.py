@@ -43,7 +43,7 @@ def test_predict_requires_login(client):
         json=VALID
     ).status_code == 401
 
-def test_viewer_cannot_predict(client):
+def test_viewer_cannot_predict(client, first_admin):
     headers = register_and_login(client)
     r = client.post(
         "/predict",

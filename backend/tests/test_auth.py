@@ -27,7 +27,7 @@ def auth_header(client):
         "Authorization": f"Bearer {token}"
     }
 
-def test_register_success(client):
+def test_register_success(client, first_admin):
     r = register(client)
     assert r.status_code == 201 #assert means
     body = r.json()
@@ -35,7 +35,7 @@ def test_register_success(client):
     assert body["role"] == "viewer"
     assert "password" not in body and "password_hash" not in body
 
-def test_register_cannot_choose_role(client):
+def test_register_cannot_choose_role(client,first_admin):
     r = register(client, role="admin")
     assert r.status_code == 201
     assert r.json()["role"] == "viewer"
@@ -77,6 +77,6 @@ def test_tampered_token_rejected(client):
     headers["Authorization"] += "x"
     assert client.get("/auth/me", headers=headers).status_code == 401
 
-def test_viewer_cannot_access_admin(client):
+def test_viewer_cannot_access_admin(client, first_admin):
     r = client.get("/admin/users", headers = auth_header(client))
     assert r.status_code == 403

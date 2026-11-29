@@ -52,29 +52,42 @@ export default function Predict({token}){
 
     return (
         <form onSubmit={handleSubmit}>
-            <h2>Tumor prediction</h2>
+            <div className="card-header">
+                <h2>Tumor prediction</h2>
+                <p>Enter the cell nucleus measurements to classify the sample.</p>
+            </div>
+            <div className="field-grid">
             {FIELDS.map(([key, label]) => (
-                <label key={key} style={{ display: "block", marginBottom: 12 }}>
-                {label}
+                <label key={key} className="field">
+                <span className="field-label">{label}</span>
                 <input
                     type="number"
                     step="any"
                     required
                     value={values[key]}
                     onChange={(e) => setValues({ ...values, [key]: e.target.value })}
-                    style={{ display: "block", width: "100%" }}
+                    className="input"
                 />
                 </label>
             ))}
-            {error && <p style={{ color: "crimson" }}>{error}</p>}
-            <button type="submit" disabled={loading}>
+            </div>
+            {error && <div className="alert alert-error">{error}</div>}
+            <button type="submit" disabled={loading} className="btn btn-primary">
                 {loading ? "Predicting..." : "Predict"}
             </button>
             {result && (
-                <p>
-                Result: <b>{result.prediction}</b> (probability benign:{" "}
-                {(result.probability_benign * 100).toFixed(2)}%)
-                </p>
+                <div className={`result result-${result.prediction}`}>
+                    <div>
+                        <div className="result-label">Result</div>
+                        <div className="result-value">{result.prediction}</div>
+                    </div>
+                    <div className="result-prob">
+                        <div className="result-label">Probability benign</div>
+                        <div className="result-value">
+                            {(result.probability_benign * 100).toFixed(2)}%
+                        </div>
+                    </div>
+                </div>
             )}
         </form>
     );

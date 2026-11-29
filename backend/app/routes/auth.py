@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
 from app.core.audit import log_event
@@ -8,7 +8,7 @@ from app.core.database import get_db
 from app.core.security import create_access_token, verify_password, hash_password
 from app.core.ratelimit import WINDOW_MINUTES, login_blocked
 from app.deps import get_current_user
-from app.models import User
+from app.models import User, Role
 from app.schemas import Token, UserCreate, UserOut
 
 router = APIRouter(prefix="/auth", tags=["auth"]) #tags is used for grouping the endpoints in the documentation
@@ -29,7 +29,12 @@ def register(payload: UserCreate, request: Request, db: Session = Depends(get_db
         )
         raise HTTPException(status.HTTP_409_CONFLICT, detail="Email already registered")
 
-    user = User(email=email, password_hash=hash_password(payload.password))
+    is_first_user = db.scalar(select(func.count()).select_from(User)) == 0
+    user = User(
+        email=email,
+        password_hash=hash_password(payload.password),
+        role=Role.admin if is_first_user else Role.viewer
+    )
     db.add(user)
     db.commit()
     db.refresh(user) # It will refresh the user object with the data from the database, including the generated ID
@@ -38,7 +43,8 @@ def register(payload: UserCreate, request: Request, db: Session = Depends(get_db
         "register",
         request=request, # request means that we can get the IP address of the user from the request object
         user_id=user.id,
-        email=email
+        email=email,
+        detail="First account promoted to admin" if is_first_user else None
     )
     return user
 

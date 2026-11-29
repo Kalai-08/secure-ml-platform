@@ -31,3 +31,12 @@ def client():
         yield c #it will yield the TestClient instance to the test function, allowing it to make requests to the FastAPI application.
     app.dependency_overrides.clear()
     engine.dispose()
+
+@pytest.fixture
+def first_admin(client):
+    r = client.post(
+        "/auth/register",
+        json={"email": "first-admin@example.com", "password": "StrongPass123"},
+    )
+    assert r.json()["role"] == "admin"
+    return r.json()

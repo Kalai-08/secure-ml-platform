@@ -58,28 +58,46 @@ export default function App(){
         )
     }
     
-    if(!user) return <p>Loading...</p>
+    if(!user) return <p className="loading">Loading...</p>
 
     const canPredict = user.role === "analyst" || user.role == "admin"
     const isAdmin = user.role === "admin"
 
     return (
-    <div style={{ maxWidth: 600, margin: "80px auto" }}>
-      <h1>Welcome, {user.email}</h1>
-      <p>Role: {user.role}</p>
-      <button onClick={logout}>Log out</button>
-      <hr />
-      {canPredict ? (
-        <Predict token={token} />
-      ) : (
-        <p>Your role ({user.role}) cannot run predictions. Ask an admin to upgrade it.</p>
-      )}
-      {isAdmin && (
-        <>
-          <hr />
-          <Admin token={token} />
-        </>
-      )}
-    </div>
+    <>
+      <header className="topbar">
+        <div className="topbar-inner">
+          <div className="brand">
+            <span className="brand-mark">◆</span>
+            Secure ML Platform
+          </div>
+          <div className="user-chip">
+            <span className="user-email">{user.email}</span>
+            <span className="badge">{user.role}</span>
+            <button className="btn btn-ghost" onClick={logout}>Log out</button>
+          </div>
+        </div>
+      </header>
+      <main className="container">
+        <div className="page-header">
+          <h1>Welcome, {user.email}</h1>
+          <p>Role: {user.role}</p>
+        </div>
+        {canPredict ? (
+          <section className="card">
+            <Predict token={token} />
+          </section>
+        ) : (
+          <div className="alert alert-info">
+            Your role ({user.role}) cannot run predictions. Ask an admin to upgrade it.
+          </div>
+        )}
+        {isAdmin && (
+          <section className="card">
+            <Admin token={token} currentUserId={user.id}/>
+          </section>
+        )}
+      </main>
+    </>
   );
 }

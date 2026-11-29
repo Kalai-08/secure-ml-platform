@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, HTTPException, status
+from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -28,3 +29,38 @@ def list_users(
         email=current.email
     )
     return db.scalars(select(User).order_by(User.id)).all()
+
+class RoleUpdate(BaseModel):
+    role : Role
+
+@router.patch("/users/{user_id}/role", response_model=UserOut)
+def change_role(
+    user_id: int,
+    payload: RoleUpdate,
+    request: Request,
+    db: Session = Depends(get_db),
+    admin: User = Depends(get_current_user)
+):
+    if user_id == admin.id:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="You cannot change your own role")
+
+    target = db.get(User, user_id)
+    if target is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="User not found")
+
+    old_role = target.role
+    target.role = payload.role
+    db.commit()
+    db.refresh(target)
+
+    log_event(
+        db,
+        "role-change",
+        request=request,
+        user_id=admin.id,
+        email=admin.email,
+        success=True,
+        detail=f"user {target.role}: {old_role.value} -> {payload.role.value}"
+    )
+
+    return target

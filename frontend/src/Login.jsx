@@ -31,34 +31,48 @@ export default function Login({onLogin, onSwitch, notice}){
     }
 
     return(
-        <form onSubmit={handleSubmit} style={{ maxWidth: 360, margin: "80px auto" }}>
+        <div className="auth-page">
+        <form onSubmit={handleSubmit} className="auth-card">
+            <div className="brand">
+                <span className="brand-mark">◆</span>
+                Secure ML Platform
+            </div>
             <h1>Sign in</h1>
-            <input
-                type="email"
-                placeholder="Email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                style={{ display: "block", width: "100%", marginBottom: 12 }}
-            />
-            <input
-                type="password"
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                style={{ display: "block", width: "100%", marginBottom: 12 }}
-            />
-            {error && <p style={{ color: "crimson" }}>{error}</p>}
-            <button type="submit" disabled={loading}>
+            <p className="auth-subtitle">Welcome back. Enter your credentials to continue.</p>
+            {notice && <div className="alert alert-success">{notice}</div>}
+            <label className="field">
+                <span className="field-label">Email</span>
+                <input
+                    type="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    className="input"
+                />
+            </label>
+            <label className="field">
+                <span className="field-label">Password</span>
+                <input
+                    type="password"
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    className="input"
+                />
+            </label>
+            {error && <div className="alert alert-error">{error}</div>}
+            <button type="submit" disabled={loading} className="btn btn-primary btn-block">
                 {loading ? "Signing in..." : "Sign in"}
             </button>
-            <p>
+            <p className="auth-footer">
                 No account?{" "}
-                <button type="button" onClick={onSwitch}>
+                <button type="button" onClick={onSwitch} className="btn-link">
                     Create one
                 </button>
             </p>
         </form>
+        </div>
     );
 }

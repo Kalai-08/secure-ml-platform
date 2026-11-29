@@ -35,44 +35,60 @@ export default function Register({onDone, onSwitch}){
     }
 
     return (
-    <form onSubmit={handleSubmit} style={{ maxWidth: 360, margin: "80px auto" }}>
+    <div className="auth-page">
+    <form onSubmit={handleSubmit} className="auth-card">
+      <div className="brand">
+        <span className="brand-mark">◆</span>
+        Secure ML Platform
+      </div>
       <h1>Create account</h1>
-      <input
-        type="email"
-        placeholder="Email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        required
-        style={{ display: "block", width: "100%", marginBottom: 12 }}
-      />
-      <input
-        type="password"
-        placeholder="Password (min 8 characters)"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        required
-        minLength={8}
-        maxLength={128}
-        style={{ display: "block", width: "100%", marginBottom: 12 }}
-      />
-      <input
-        type="password"
-        placeholder="Confirm password"
-        value={confirm}
-        onChange={(e) => setConfirm(e.target.value)}
-        required
-        style={{ display: "block", width: "100%", marginBottom: 12 }}
-      />
-      {error && <p style={{ color: "crimson" }}>{error}</p>}
-      <button type="submit" disabled={loading}>
+      <p className="auth-subtitle">Sign up to get started.</p>
+      <label className="field">
+        <span className="field-label">Email</span>
+        <input
+          type="email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          className="input"
+        />
+      </label>
+      <label className="field">
+        <span className="field-label">Password</span>
+        <input
+          type="password"
+          placeholder="Min 8 characters"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          minLength={8}
+          maxLength={128}
+          className="input"
+        />
+      </label>
+      <label className="field">
+        <span className="field-label">Confirm password</span>
+        <input
+          type="password"
+          placeholder="Re-enter password"
+          value={confirm}
+          onChange={(e) => setConfirm(e.target.value)}
+          required
+          className="input"
+        />
+      </label>
+      {error && <div className="alert alert-error">{error}</div>}
+      <button type="submit" disabled={loading} className="btn btn-primary btn-block">
         {loading ? "Creating..." : "Create account"}
       </button>
-      <p>
+      <p className="auth-footer">
         Already have an account?{" "}
-        <button type="button" onClick={onSwitch}>
+        <button type="button" onClick={onSwitch} className="btn-link">
           Sign in
         </button>
       </p>
     </form>
+    </div>
   );
 }
